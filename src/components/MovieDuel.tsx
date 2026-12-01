@@ -8,6 +8,7 @@ import PageBackground from "./PageBackground";
 import { EloRating } from "@/lib/eloRatingCache";
 import { MARGIN_CSS } from "@/lib/marginStyles";
 import { DEFAULT_APPEARANCE, fetchAppearance, type AppearanceSettings } from "@/lib/appearance";
+import { encodeVideoPath } from "@/utils/videoPathCodec";
 
 interface MovieDuelProps {
   allMovies: MovieData[];
@@ -20,14 +21,6 @@ const ELO_WINDOWS = [150, 250, 400, Infinity];
 
 // 对战展示封面
 const SHOW_COVER = true;
-
-function safeBase64Encode(str: string): string {
-  try {
-    return btoa(encodeURIComponent(str));
-  } catch {
-    return encodeURIComponent(str);
-  }
-}
 
 function getRating(movie: MovieData, ratings: Map<string, EloRating>): EloRating {
   const code = movie.code || "";
@@ -508,7 +501,7 @@ const MovieDuel: React.FC<MovieDuelProps> = ({ allMovies, onExit, onDelete }) =>
           style={{ aspectRatio: videoAspects[side], maxHeight: "62vh" }}
         >
           <VideoPlayer
-            src={`/api/video/stream?path=${safeBase64Encode(movie.absolutePath)}`}
+            src={`/api/video/stream?path=${encodeVideoPath(movie.absolutePath)}`}
             filepath={movie.absolutePath}
             filename={movie.filename}
             onEnded={() => setPlaying(false)}

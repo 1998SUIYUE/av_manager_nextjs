@@ -120,7 +120,7 @@ function startServer(port) {
       ELECTRON_RUN_AS_NODE: "1",
       USER_DATA_PATH: path.join(dataRoot, "userData"),
       PORT: String(port),
-      HOSTNAME: "127.0.0.1",
+      HOSTNAME: "0.0.0.0",
       NODE_ENV: "production",
     },
     stdio: ["ignore", "pipe", "pipe"],

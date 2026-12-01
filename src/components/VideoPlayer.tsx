@@ -38,6 +38,10 @@ interface VideoPlayerProps {
 
 interface ExtendedHTMLVideoElement {
   preservesPitch?: boolean;
+  // WebKit 专有：iPhone Safari 没有标准 Fullscreen API（caniuse：iOS 12–27 仅 iPad 支持），
+  // <div> 无法全屏，只能对 <video> 调此方法交给 iOS 原生播放器
+  webkitSupportsFullscreen?: boolean;
+  webkitEnterFullscreen?: () => void;
 }
 
 function getMediaErrorMessage(code: number): string {
@@ -259,8 +263,20 @@ const VideoPlayer: React.FC<VideoPlayerProps> = ({
   }, []);
 
   const toggleFullscreen = useCallback(() => {
-    if (document.fullscreenElement) void document.exitFullscreen().catch(() => {});
-    else void containerRef.current?.requestFullscreen().catch(() => {});
+    if (document.fullscreenElement) {
+      void document.exitFullscreen().catch(() => {});
+      return;
+    }
+    // 桌面 / iPadOS / Android：标准 Fullscreen API，容器整体（视频 + 自定义控制条）全屏
+    const container = containerRef.current;
+    if (container && typeof container.requestFullscreen === "function") {
+      void container.requestFullscreen().catch(() => {});
+      return;
+    }
+    // iPhone Safari：标准 API 不存在，只能对 <video> 调 WebKit 专有方法，由 iOS 原生播放器接管。
+    // 必须在用户手势内调用（此处即 click 回调）；webkitSupportsFullscreen 在元数据加载后才为 true
+    const video = videoRef.current as unknown as ExtendedHTMLVideoElement | null;
+    if (video?.webkitSupportsFullscreen) video.webkitEnterFullscreen?.();
   }, []);
 
   // 媒体属性只随 props 本身变化同步；若随父组件重渲染反复执行，

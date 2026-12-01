@@ -10,6 +10,7 @@ import PageBackground from "@/components/PageBackground";
 import AppearancePanel from "@/components/AppearancePanel";
 import AppSidebar from "@/components/AppSidebar";
 import { devWithTimestamp } from "@/utils/logger";
+import { encodeVideoPath } from "@/utils/videoPathCodec";
 import VideoPlayer from "@/components/VideoPlayer";
 import MovieDuel from "@/components/MovieDuel";
 import type { MovieData } from "@/lib/movie-types";
@@ -37,14 +38,6 @@ const instrumentSerif = localFont({
   display: "swap",
 });
 
-function safeBase64Encode(str: string): string {
-  try {
-    return btoa(encodeURIComponent(str));
-  } catch (error) {
-    console.error("Base64 编码失败:", error);
-    return encodeURIComponent(str);
-  }
-}
 
 
 type SortMode = "time" | "size" | "elo";
@@ -1078,7 +1071,7 @@ const MoviesV2Page = () => {
           >
             <VideoPlayer
               controlBar
-              src={`/api/video/stream?path=${safeBase64Encode(selectedVideoPath)}`}
+              src={`/api/video/stream?path=${encodeVideoPath(selectedVideoPath)}`}
               filepath={selectedVideoPath}
               seekSeconds={resumeSeconds}
               onPlayStart={(progress) => {
