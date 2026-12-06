@@ -314,12 +314,23 @@ export async function analyze(file: string, options: { sampleLimit?: number; onP
   try {
     const fileSize = (await fh.stat()).size;
     const top = await readTopLevel(fh, fileSize);
-    const moovInfo = top.find((b) => b.type === "moov");
-    if (!moovInfo) throw new NotApplicableError("没有 moov");
+  let moovInfo = top.find((b) => b.type === "moov");
+  if (!moovInfo) {
+    // 半修复残局：旧 moov 被改名为 free（payload 以 mvhd 开头），末尾新 moov 尚未写入
+    const head = Buffer.alloc(8);
+    for (const b of top) {
+      if (b.type !== "free") continue;
+      await fh.read(head, 0, 8, b.pos + b.headerSize);
+      if (head.toString("latin1", 4, 8) === "mvhd") { moovInfo = b; break; }
+    }
+  }
+  if (!moovInfo) throw new NotApplicableError("没有 moov");
     if (top.some((b) => b.type === "moof")) throw new NotApplicableError("分片 MP4（moof）不支持");
     const moovBuf = Buffer.alloc(moovInfo.size);
     await fh.read(moovBuf, 0, moovBuf.length, moovInfo.pos);
-    const moov = parseBoxes(moovBuf, 0, moovBuf.length)[0];
+    // free 内嵌的是旧 moov：还原类型后 parseBoxes 才会展开 children
+  if (moovInfo.type === "free") moovBuf.write("moov", 4, 4, "latin1");
+  const moov = parseBoxes(moovBuf, 0, moovBuf.length)[0];
     const trak = (moov.children ?? []).filter((b) => b.type === "trak").find(isAvcTrack);
     if (!trak) throw new NotApplicableError("不是 H.264（avc1）视频轨");
     const mdia = child(trak, "mdia");

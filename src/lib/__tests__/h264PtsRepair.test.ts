@@ -158,6 +158,37 @@ describeWithFfmpeg("h264PtsRepair", () => {
     for (let i = 1; i < pts.length; i += 1) expect(pts[i]).toBeGreaterThan(pts[i - 1]);
   });
 
+  it("repairs a half-repaired file whose moov was renamed to free", async () => {
+    const working = path.join(dir, "half-repaired.mp4");
+    fs.copyFileSync(paths.brokenFast, working);
+    const fd = fs.openSync(working, "r+");
+    const size = fs.statSync(working).size;
+    const h = Buffer.alloc(16);
+    let pos = 0;
+    while (pos + 8 <= size) {
+      fs.readSync(fd, h, 0, 16, pos);
+      let s = h.readUInt32BE(0);
+      const hs = s === 1 ? 16 : 8;
+      if (s === 1) s = Number(h.readBigUInt64BE(8));
+      else if (s === 0) s = size - pos;
+      if (h.toString("latin1", 4, 8) === "moov") {
+        fs.writeSync(fd, Buffer.from("free", "latin1"), 0, 4, pos + 4);
+        break;
+      }
+      pos += s > hs ? s : hs;
+    }
+    fs.closeSync(fd);
+
+    const { needFix, info, newMoov } = await buildRepair(working);
+    expect(needFix).toBe(true);
+    expect(info.moov.type).toBe("moov");
+    expect(newMoov.length).toBeGreaterThan(0);
+    await writeInPlace(working, info, newMoov);
+    decodeClean(working);
+    const pts = firstPts(working, 12);
+    for (let i = 1; i < pts.length; i += 1) expect(pts[i]).toBeGreaterThan(pts[i - 1]);
+  });
+
   it("ensureH264TimestampsFixed is idempotent and reports fixed / ok", async () => {
     for (const key of ["broken", "brokenFast"]) {
       const working = path.join(dir, `ensure-${key}.mp4`);
