@@ -1,6 +1,6 @@
 {
   "name": "av-manager",
-  "version": "1.0.4",
+  "version": "1.0.5",
   "private": true,
   "description": "本地私人影片库管理器：扫描、元数据抓取、流式播放、Elo 对战评分",
   "author": "1998SUIYUE",
@@ -26,9 +26,11 @@
   "dependencies": {
     "axios": "^1.7.8",
     "cheerio": "^1.1.0",
+    "electron-updater": "^6.8.11",
     "https-proxy-agent": "^7.0.6",
     "next": "^15.0.3",
     "playwright": "^1.54.1",
+    "qrcode": "^1.5.4",
     "react": "^18.2.0",
     "react-dom": "^18.2.0",
     "styled-jsx": "^5.1.1"
@@ -36,6 +38,7 @@
   "devDependencies": {
     "@types/jest": "^30.0.0",
     "@types/node": "^20",
+    "@types/qrcode": "^1.5.6",
     "@types/react": "^18",
     "@types/react-dom": "^18",
     "electron": "^45.2.1",
@@ -51,6 +54,13 @@
   "build": {
     "appId": "com.suiyue.avmanager",
     "productName": "AV Manager",
+    "publish": [
+      {
+        "provider": "github",
+        "owner": "1998SUIYUE",
+        "repo": "av_manager_nextjs"
+      }
+    ],
     "afterPack": "scripts/after-pack.js",
     "directories": {
       "output": "dist"

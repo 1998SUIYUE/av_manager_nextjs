@@ -1,7 +1,8 @@
 "use client";
 
 // 左侧应用侧栏（方案 C）：影片库 / 对战 / 外观 导航
-import React from "react";
+import React, { useState } from "react";
+import LanQrModal from "./LanQrModal";
 
 interface AppSidebarProps {
   onOpenDuel: () => void;
@@ -19,7 +20,10 @@ function navBtnCls(active: boolean): string {
 }
 
 export default function AppSidebar({ onOpenDuel, onOpenAppearance, appearanceActive, onChangeDirectory }: AppSidebarProps) {
+  const [qrOpen, setQrOpen] = useState(false);
+
   return (
+    <>
     <aside className="app-no-drag fixed inset-y-0 left-0 z-40 flex w-14 flex-col items-center gap-1.5 border-r border-line bg-[#0c0c0d] py-3">
       <img
         src="/icon.ico"
@@ -69,6 +73,13 @@ export default function AppSidebar({ onOpenDuel, onOpenAppearance, appearanceAct
           <path d="M14 13h4M14 13l2-2M14 13l2 2" />
         </svg>
       </button>
+      <button type="button" onClick={() => setQrOpen(true)} title="手机扫码局域网访问" aria-label="手机扫码局域网访问" className={navBtnCls(qrOpen)}>
+        <svg className="h-[18px] w-[18px]" fill="none" stroke="currentColor" strokeWidth={1.7} viewBox="0 0 24 24">
+          <path strokeLinecap="round" strokeLinejoin="round" d="M3 3h7v7H3V3zm11 0h7v7h-7V3zM3 14h7v7H3v-7zm11 0h3v3h-3v-3zm4 0h3v3h-3v-3zm-4 4h3v3h-3v-3zm4 0h3v3h-3v-3z" />
+        </svg>
+      </button>
     </aside>
+    <LanQrModal open={qrOpen} onClose={() => setQrOpen(false)} />
+    </>
   );
 }

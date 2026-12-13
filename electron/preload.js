@@ -7,4 +7,19 @@ contextBridge.exposeInMainWorld("electronAPI", {
     const result = await ipcRenderer.invoke("dialog:select-folder");
     return result && !result.canceled ? result.path : null;
   },
+  updater: {
+    check: () => ipcRenderer.invoke("updater:check"),
+    download: () => ipcRenderer.invoke("updater:download"),
+    install: () => ipcRenderer.invoke("updater:install"),
+    onStatus: (callback) => {
+      const handler = (_event, payload) => callback(payload);
+      ipcRenderer.on("updater:status", handler);
+      return () => ipcRenderer.removeListener("updater:status", handler);
+    },
+  },
+  lan: {
+    getInfo: () => ipcRenderer.invoke("lan:info"),
+    checkFirewall: () => ipcRenderer.invoke("lan:check-firewall"),
+    openFirewallPort: () => ipcRenderer.invoke("lan:open-firewall-port"),
+  },
 });
