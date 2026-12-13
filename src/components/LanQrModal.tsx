@@ -37,7 +37,7 @@ export default function LanQrModal({ open, onClose }: LanQrModalProps) {
   const [copied, setCopied] = useState(false);
 
   const loadInfo = useCallback(async () => {
-    const api = (window as unknown as { electronAPI?: { lan?: { getInfo: () => Promise<LanInfo>; checkFirewall: () => Promise<FirewallStatus> } } }).electronAPI;
+    const api = (window as unknown as { electronAPI?: { lan?: { getInfo: () => Promise<LanInfo> } } }).electronAPI;
     if (!api?.lan) {
       const origin = window.location.origin;
       setLanInfo({ port: Number(window.location.port) || 3000, ips: [window.location.hostname], urls: [origin], isPackaged: false, appVersion: "" });
@@ -46,14 +46,21 @@ export default function LanQrModal({ open, onClose }: LanQrModalProps) {
     const info = await api.lan.getInfo();
     setLanInfo(info);
     setSelectedIdx(0);
+    setFwStatus(null);
+  }, []);
+
+  const handleDiagnose = async () => {
+    const api = (window as unknown as { electronAPI?: { lan?: { checkFirewall: () => Promise<FirewallStatus> } } }).electronAPI;
+    if (!api?.lan) return;
     setCheckingFw(true);
+    setActionMsg("");
     try {
       const fw = await api.lan.checkFirewall();
       setFwStatus(fw);
     } finally {
       setCheckingFw(false);
     }
-  }, []);
+  };
 
   useEffect(() => {
     if (open) {
@@ -161,6 +168,19 @@ export default function LanQrModal({ open, onClose }: LanQrModalProps) {
 
         {/* 连接与防火墙诊断 */}
         <div className="mt-4 space-y-2">
+          {!fwStatus && !checkingFw && (
+            <div className="flex items-center justify-between rounded-lg border border-white/10 bg-white/5 px-3 py-2 text-xs text-[#d4d4d8]">
+              <span>端口 {lanInfo?.port} 已监听，扫码即可访问</span>
+              <button
+                type="button"
+                onClick={handleDiagnose}
+                className="shrink-0 rounded bg-white/10 px-2.5 py-1 text-xs text-amber-300 transition hover:bg-white/20"
+              >
+                打不开？点此诊断
+              </button>
+            </div>
+          )}
+
           {checkingFw ? (
             <div className="rounded-lg border border-white/10 bg-white/5 px-3 py-2 text-xs text-[#a1a1aa]">
               正在检测本机防火墙与端口 {lanInfo?.port} 状态...
