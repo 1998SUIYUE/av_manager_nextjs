@@ -113,7 +113,14 @@ export default function LanQrModal({ open, onClose }: LanQrModalProps) {
       >
         <div className="mb-4 flex items-center justify-between">
           <div>
-            <h2 className="text-base font-semibold text-white">手机扫码局域网访问</h2>
+            <div className="flex items-center gap-2">
+              <h2 className="text-base font-semibold text-white">手机扫码局域网访问</h2>
+              {lanInfo?.appVersion && (
+                <span className="rounded bg-white/10 px-1.5 py-0.5 font-mono text-[11px] text-[#a1a1aa]">
+                  v{lanInfo.appVersion}
+                </span>
+              )}
+            </div>
             <p className="text-xs text-[#a1a1aa]">请确保手机与电脑连接在同一个 Wi-Fi / 局域网下</p>
           </div>
           <button
